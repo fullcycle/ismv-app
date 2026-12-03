@@ -23,7 +23,7 @@ function workbookReader({getToken,request=fetch}){
    throw e;
   }
   if(signal?.aborted)throw new DOMException('Aborted','AbortError');
-  const response=await request(item+'?$select=id,name,size,eTag,lastModifiedDateTime,@microsoft.graph.downloadUrl',{
+  const response=await request(item,{
    method:'GET',headers:{Authorization:'Bearer '+token},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal
   });
   if(!response.ok)return statusResponse(response.status);

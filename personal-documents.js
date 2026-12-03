@@ -241,6 +241,7 @@ function mount(root){
  }
  const cloudRoot=node('div');section.append(cloudRoot);
  const cloud=host.ISMVOneDrive?.createStore?.({getUser:()=>host.schoolMicrosoft?.getUser?.(),getToken:()=>host.schoolMicrosoft.getDocumentsToken(),request:(...args)=>host.fetch(...args)})||{list:async()=>{throw Error('OneDrive n’est pas encore accessible. Actualisez la page.');}};
+ cleanups.push(()=>cloud.dispose?.());
  panel(cloudRoot,cloud,true);
  const local=node('details'),summary=node('summary','Fichiers de cet appareil'),localRoot=node('div');
  local.append(summary,localRoot);section.append(local);

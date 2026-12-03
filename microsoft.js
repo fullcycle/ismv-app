@@ -98,8 +98,8 @@ async function signOut(){
 }
 function showAccount(){
  if(!accountArea||!profile)return;
- const name=document.createElement('span');name.textContent=profile.displayName||profile.userPrincipalName;
- const signout=document.createElement('button');signout.type='button';signout.textContent='Se déconnecter';signout.onclick=signOut;
+ const name=document.createElement('span');name.className='account-name';name.textContent=String(profile.displayName||'').trim()||profile.userPrincipalName;
+ const signout=document.createElement('button');signout.className='account-signout';signout.type='button';signout.textContent='Se déconnecter';signout.onclick=signOut;
  accountArea.replaceChildren(name,signout);hideRecovery();document.body.classList.remove('auth-pending');window.schoolNavigation?.setEnabled(true);
 }
 function requestedPanel(){

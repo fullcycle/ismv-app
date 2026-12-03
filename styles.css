@@ -47,8 +47,10 @@ svg .f{fill:currentColor;stroke:none}
 /* ---------- Bandeau d'accueil ---------- */
 .band{position:relative;padding-bottom:128px;background:var(--band);color:#fff}
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:76px}
-.brand{display:flex;align-items:center;gap:12px}
+.top__actions{display:flex;align-items:center;justify-content:flex-end;gap:16px;min-width:0}
+.brand{display:flex;align-items:center;gap:12px;flex-shrink:0}
 .brand__mark{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#fff;color:var(--band)}
+.brand__mark img{display:block;width:100%;height:100%;object-fit:contain}
 .brand__mark svg{width:27px;height:27px;stroke-width:1.9}
 .brand__txt strong{display:block;font:600 19px/1.1 var(--display)}
 .brand__txt small{display:block;margin-top:3px;font-size:13px;line-height:1;color:rgb(255 255 255 / .66)}
@@ -56,6 +58,14 @@ svg .f{fill:currentColor;stroke:none}
 .guide-btn svg{width:22px;height:22px}
 .guide-btn:hover{background:rgb(255 255 255 / .16)}
 .guide-btn .short{display:none}
+.account-area{position:relative;display:flex;align-items:center;gap:16px;min-width:0;max-width:440px;min-height:54px;padding:5px 8px 5px 44px;border:1px solid rgb(255 255 255 / .15);border-radius:14px;background:rgb(255 255 255 / .06)}
+.account-area:empty{display:none}
+.account-area::before{content:'';position:absolute;left:12px;top:50%;width:22px;height:22px;transform:translateY(-50%);background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d5dfff' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='3.5'/%3E%3Cpath d='M4.5 21v-2a7.5 7.5 0 0 1 15 0v2'/%3E%3C/svg%3E")}
+.account-name,.account-status{min-width:0;overflow-wrap:anywhere;font-size:14px;font-weight:600;line-height:1.35}
+.account-status{font-weight:400;color:rgb(255 255 255 / .75)}
+.account-signout{flex-shrink:0;min-height:44px;padding:0 12px;border:1px solid rgb(255 255 255 / .26);border-radius:9px;background:transparent;color:#fff;font-size:13px;font-weight:500;white-space:nowrap}
+.account-signout:hover{background:rgb(255 255 255 / .12)}
+.account-area>a{color:inherit;font-size:13px;text-underline-offset:3px}
 
 .hello{padding-top:30px}
 .hello__when{margin:0 0 6px;font:500 17px/1.2 var(--display);color:rgb(255 255 255 / .72)}
@@ -264,6 +274,14 @@ svg .f{fill:currentColor;stroke:none}
 .done__text{max-width:34ch;margin:0 auto;color:var(--ink-soft)}
 
 /* ---------- Écrans moyens ---------- */
+@media (max-width:900px){
+  .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding-top:16px;padding-bottom:12px}
+  .top__actions{display:contents}
+  .top>.brand{grid-column:1;grid-row:1}
+  .top .guide-btn{grid-column:2;grid-row:1}
+  .top .account-area{grid-column:1 / -1;grid-row:2;max-width:none;gap:12px}
+  .account-name,.account-status{flex:1}
+}
 @media (max-width:1060px){
   .board{grid-template-columns:repeat(4,minmax(0,1fr))}
   .t-hero{grid-column:1 / -1;grid-row:auto;min-height:320px}

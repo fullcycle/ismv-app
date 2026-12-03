@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Espace collègues ISMV</title>
-<link rel="stylesheet" href="styles.css?v=eeb06162cd17">
-<link rel="stylesheet" href="guides.css?v=99472f9dd2c6">
+<link rel="stylesheet" href="styles.css?v=aa68e07eac61">
+<link rel="stylesheet" href="guides.css?v=521e364328c1">
 <link rel="stylesheet" href="agenda.css?v=84efeb6688ec">
 <link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="assets/icon.png?v=fbe8cf9f5f56">
@@ -37,11 +37,13 @@
       <span class="brand__mark"><img src="assets/icon.svg?v=7849ee03e842" alt="" width="48" height="48"></span>
       <span class="brand__txt"><strong>Espace collègues</strong><small>ISMV</small></span>
     </div>
-    <div id="account-area" aria-live="polite"></div>
-    <button class="guide-btn" type="button" data-open="guide">
-      <svg aria-hidden="true"><use href="#i-help"/></svg>
-      <span class="long">Premiers pas &amp; aide</span><span class="short">Aide</span>
-    </button>
+    <div class="top__actions">
+      <button class="guide-btn" type="button" data-open="guide">
+        <svg aria-hidden="true"><use href="#i-help"/></svg>
+        <span class="long">Premiers pas &amp; aide</span><span class="short">Aide</span>
+      </button>
+      <div id="account-area" class="account-area" role="group" aria-label="Compte connecté" aria-live="polite"></div>
+    </div>
   </header>
 
   <section class="wrap hello" aria-labelledby="hello-title">
@@ -267,11 +269,11 @@
 <script src="data/config.js?v=d0ace2173f0a"></script>
 <script src="navigation.js?v=d2cb99abe32f"></script>
 <script src="guides.js?v=48babe7d351b"></script>
-<script src="app.js?v=e75bebf056a4"></script>
+<script src="app.js?v=de2f03edc97a"></script>
 <script src="agenda-xlsx.js?v=484060c904c0"></script>
 <script src="agenda.js?v=b9e491f27170"></script>
 <script src="main.js?v=6dbbcf601af4"></script>
-<script src="vendor/msal-browser.min.js?v=79ddbdb21a80"></script><script src="microsoft-core.js?v=ba333ebc2b6a"></script><script src="microsoft.js?v=e07f6eb494d6"></script><script src="onedrive-store.js?v=80ca2f70320e"></script><script src="personal-documents.js?v=7ade95fbf6b4"></script>
+<script src="vendor/msal-browser.min.js?v=79ddbdb21a80"></script><script src="microsoft-core.js?v=ba333ebc2b6a"></script><script src="microsoft.js?v=3b9b9cc66214"></script><script src="onedrive-store.js?v=80ca2f70320e"></script><script src="personal-documents.js?v=7ade95fbf6b4"></script>
 <template id="tpl-settings" data-title="Configurer le portail" data-icon="i-toolbox" data-color="slate"><div id="settings-content"></div></template>
 </body>
 </html>

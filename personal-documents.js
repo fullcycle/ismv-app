@@ -101,34 +101,30 @@ const api={MAX_FILE_BYTES,MAX_TOTAL_BYTES,ACCEPT,ownerKey,filePolicy,prepareFile
 if(typeof module==='object'&&module.exports)module.exports=api;
 if(!host.window||!host.document||!host.schoolApp)return;
 
-const document=host.document,store=createStore(host.indexedDB);
+const document=host.document,localStore=createStore(host.indexedDB);
 let closeActive=()=>{};
 const node=(tag,text,className)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(className)e.className=className;return e;};
 const sizeText=size=>size<1024*1024?Math.ceil(size/1024)+' Ko':new Intl.NumberFormat('fr-BE',{maximumFractionDigits:1}).format(size/(1024*1024))+' Mo';
 function mount(root){
  closeActive();
  const owner=ownerKey(host.schoolMicrosoft?.getUser?.(),host.ISMVMicrosoftCore?.tenant||TENANT);
- const section=node('section',null,'personal-documents'),heading=node('h3','Mes fichiers sur cet appareil');
- section.append(heading,node('p','Conservés dans ce navigateur, sur ce PC, pour votre compte. Ils ne sont pas envoyés dans le cloud.','settings-note'));
+ const section=node('section',null,'personal-documents'),heading=node('h3','Mes fichiers OneDrive');
+ section.append(heading,node('p','Liés à votre compte scolaire, disponibles sur vos appareils.','settings-note'));
  root.append(section);
  if(!owner){section.append(node('p','Reconnectez-vous pour retrouver vos fichiers.','app-status'));return;}
- let disposed=false,busy=false,epoch=0;
- const urls=new Set(),timeouts=new Set(),dialog=root.closest('dialog');
- const status=node('p',null,'app-status');status.role='status';
- const quota=node('p',null,'settings-note'),list=node('div',null,'personal-documents-list');
- const drop=node('div',null,'personal-documents-drop'),label=node('label','Ajouter des fichiers','btn');
- const picker=node('input');picker.type='file';picker.multiple=true;picker.accept=ACCEPT;picker.className='personal-documents-picker';
- label.append(picker);drop.append(label,node('p','Ou déposez-les ici · 10 Mo par fichier · 100 Mo au total','settings-note'));
- section.append(drop,status,quota,list);
+ let disposed=false;
+ const urls=new Set(),timeouts=new Set(),previews=new Set(),cleanups=[],dialog=root.closest('dialog');
  function current(){
    if(disposed)return false;
    if(!section.isConnected||ownerKey(host.schoolMicrosoft?.getUser?.(),host.ISMVMicrosoftCore?.tenant||TENANT)!==owner){close();return false;}
    return true;
  }
  function close(){
-   if(disposed)return;disposed=true;epoch++;
+   if(disposed)return;disposed=true;
+   cleanups.forEach(cleanup=>cleanup());
    for(const url of urls)URL.revokeObjectURL(url);urls.clear();
    for(const timer of timeouts)clearTimeout(timer);timeouts.clear();
+   for(const preview of previews)try{preview.close();}catch{}previews.clear();
    observer.disconnect();dialog?.removeEventListener('close',close);
    host.removeEventListener('ismv-signout',close);host.removeEventListener('ismv-accountchange',checkAccount);host.removeEventListener('pagehide',close);
    document.removeEventListener('visibilitychange',checkAccount);
@@ -143,50 +139,117 @@ function mount(root){
  function trackedUrl(blob){const url=URL.createObjectURL(blob);urls.add(url);return url;}
  function anchor(url,filename){const a=node('a');a.href=url;if(filename)a.download=filename;else{a.target='_blank';a.rel='noopener noreferrer';}a.click();}
  function download(file){if(!current())return;const url=trackedUrl(file.blob);anchor(url,file.name);const timer=setTimeout(()=>{URL.revokeObjectURL(url);urls.delete(url);timeouts.delete(timer);},30000);timeouts.add(timer);}
- function preview(file){
+ function preview(file,popup){
    if(!current())return;
    // Types fixés à l’import, signatures vérifiées. Aucun nom de fichier n’est injecté dans ce HTML statique.
    const url=trackedUrl(file.blob);
    const frame='<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; frame-src blob:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'"><title>Mon fichier — ISMV</title><style>body{margin:0}iframe{display:block;width:100vw;height:100vh;border:0}</style><iframe title="Aperçu du fichier" sandbox="allow-scripts" referrerpolicy="no-referrer" src="'+url+'"></iframe></html>';
-   anchor(trackedUrl(new Blob([frame],{type:'text/html'})));
+   const wrapper=trackedUrl(new Blob([frame],{type:'text/html'}));
+   popup.location.replace(wrapper);
  }
  function action(parent,text,fn){const b=node('button',text,'personal-documents-action');b.type='button';b.onclick=fn;parent.append(b);return b;}
- function render(files){
-   list.replaceChildren();const total=files.reduce((sum,file)=>sum+file.size,0);
-   quota.textContent=files.length+' fichier'+(files.length===1?'':'s')+' · '+sizeText(total)+' sur 100 Mo';
-   if(!files.length){list.append(node('p','Vos fichiers ajoutés apparaîtront ici.','settings-note'));return;}
-   for(const file of files.sort((a,b)=>b.added-a.added)){
-     const row=node('article',null,'personal-documents-row'),info=node('div',null,'personal-documents-info');
-     info.append(node('strong',file.name),node('span',sizeText(file.size),'settings-note'));row.append(info);
-     const actions=node('div',null,'config-actions');
-     if(file.preview)action(actions,'Ouvrir',()=>preview(file));
-     action(actions,'Télécharger',()=>download(file));
-     action(actions,'Supprimer',async()=>{
-       if(!current()||busy||!host.confirm('Supprimer « '+file.name+' » de cet appareil ?'))return;
-       if(!current())return;setBusy(true);const task=++epoch;
-       try{await store.remove(owner,file.id);if(task===epoch&&current()){status.textContent='Fichier supprimé de cet appareil.';await refresh(task);}}
-       catch(error){if(task===epoch&&current())status.textContent=storageError(error).message;}
-       finally{if(task===epoch&&current())setBusy(false);}
-     });
-     row.append(actions);list.append(row);
+ function panel(target,store,cloud){
+   let busy=false,epoch=0,connected=!cloud;
+   const status=node('p',null,'app-status');status.role='status';
+   const quota=node('p',null,'settings-note'),list=node('div',null,'personal-documents-list');
+   const controls=node('div',null,'config-actions'),drop=node('div',null,'personal-documents-drop'),label=node('label','Ajouter des fichiers','btn');
+   const picker=node('input');picker.type='file';picker.multiple=true;picker.accept=ACCEPT;picker.className='personal-documents-picker';
+   label.append(picker);drop.append(label,node('p','Ou déposez-les ici · 10 Mo par fichier'+(cloud?'':' · 100 Mo au total'),'settings-note'));drop.hidden=cloud;
+   const connect=action(controls,'Connecter mon OneDrive',async()=>{
+     if(!current()||busy)return;setBusy(true);const task=++epoch;
+     try{await host.schoolMicrosoft.connectDocuments();if(task===epoch&&current())await refresh(task);}
+     catch(error){if(task===epoch&&current())showError(error);}
+     finally{if(task===epoch&&current())setBusy(false);}
+   });connect.hidden=true;
+   const update=action(controls,'Actualiser',()=>{if(current()&&!busy)void refresh();});
+   target.append(controls,drop,status,quota,list);
+   cleanups.push(()=>{epoch++;list.replaceChildren();});
+   function showError(error){
+     if(!current())return;
+     if(cloud&&[401,403,428].includes(error?.status)){
+       connected=false;drop.hidden=true;list.replaceChildren();quota.textContent='';
+       for(const url of urls)URL.revokeObjectURL(url);urls.clear();
+       for(const popup of previews)try{popup.close();}catch{}previews.clear();
+       connect.hidden=error.status===403;
+       status.textContent=error.status===403?'Votre compte ne peut pas accéder à cet espace OneDrive.':error.status===401?'Reconnectez-vous pour retrouver vos fichiers OneDrive.':'Connectez votre OneDrive pour retrouver et ajouter vos fichiers.';
+     }else status.textContent=cloud?String(error?.message||'OneDrive n’est pas accessible pour le moment. Réessayez.'):storageError(error).message;
    }
+   function setBusy(value){busy=value;picker.disabled=value||!connected;drop.setAttribute('aria-busy',String(value));connect.disabled=value;update.disabled=value;for(const b of list.querySelectorAll('button'))b.disabled=value;}
+   async function openFile(file,asPreview){
+     if(!current()||busy)return;
+     let popup;
+     if(asPreview){
+       popup=host.open('about:blank','_blank');
+       if(!popup){status.textContent='Autorisez l’ouverture d’un nouvel onglet pour consulter ce fichier.';return;}
+       popup.opener=null;previews.add(popup);
+       try{popup.document.title='Mon fichier — ISMV';popup.document.body.textContent='Chargement de votre fichier…';}catch{}
+     }
+     setBusy(true);const task=++epoch;status.textContent='Chargement de votre fichier…';
+     try{
+       const loaded=cloud?await store.get(owner,file.id):file;
+       if(task!==epoch||!current())return;
+       const blob=loaded?.blob;
+       if(!blob)throw Error('Ce fichier n’est plus disponible. Actualisez la liste.');
+       const checked=(await prepareFiles([new File([blob],file.name,{type:blob.type})]))[0];
+       if(task!==epoch||!current())return;
+       if(asPreview)preview(checked,popup);else download(checked);
+       status.textContent='';
+     }catch(error){if(popup){try{popup.close();}catch{}previews.delete(popup);}if(task===epoch&&current())showError(error);}
+     finally{if(task===epoch&&current())setBusy(false);}
+   }
+   function render(files){
+     list.replaceChildren();const total=files.reduce((sum,file)=>sum+file.size,0);
+     quota.textContent=files.length+' fichier'+(files.length===1?'':'s')+' · '+sizeText(total)+(cloud?' dans votre OneDrive':' sur 100 Mo');
+     if(!files.length){list.append(node('p','Vos fichiers ajoutés apparaîtront ici.','settings-note'));return;}
+     for(const file of files.sort((a,b)=>Number(b.added)-Number(a.added))){
+       const row=node('article',null,'personal-documents-row'),info=node('div',null,'personal-documents-info');
+       info.append(node('strong',file.name),node('span',sizeText(file.size),'settings-note'));row.append(info);
+       const actions=node('div',null,'config-actions');
+       if(file.preview)action(actions,'Ouvrir',()=>void openFile(file,true));
+       action(actions,'Télécharger',()=>void openFile(file,false));
+       action(actions,'Supprimer',async()=>{
+         if(!current()||busy||!host.confirm('Supprimer « '+file.name+' » '+(cloud?'de votre espace OneDrive ISMV ?':'de cet appareil ?')))return;
+         if(!current())return;setBusy(true);const task=++epoch;
+         try{await store.remove(owner,file.id);if(task===epoch&&current()){await refresh(task);if(task===epoch&&current()&&connected)status.textContent=cloud?'Fichier supprimé de votre espace OneDrive ISMV.':'Fichier supprimé de cet appareil.';}}
+         catch(error){if(task===epoch&&current())showError(error);}
+         finally{if(task===epoch&&current())setBusy(false);}
+       });
+       row.append(actions);list.append(row);
+     }
+   }
+   async function refresh(task=++epoch){
+     status.textContent='Chargement de vos fichiers…';
+     try{
+       const files=await store.list(owner);if(task!==epoch||!current())return;
+       connected=true;drop.hidden=false;connect.hidden=true;picker.disabled=busy;render(files);status.textContent='';
+     }catch(error){if(task===epoch&&current())showError(error);}
+   }
+   async function add(files){
+     if(!current()||busy||!connected||!files.length)return;setBusy(true);const task=++epoch;status.textContent=cloud?'Enregistrement dans votre OneDrive…':'Enregistrement sur cet appareil…';
+     try{
+       const prepared=await prepareFiles(files);if(task!==epoch||!current())return;
+       const count=await store.add(owner,prepared);if(task!==epoch||!current())return;
+       await refresh(task);if(task===epoch&&current()&&connected)status.textContent=count+' fichier'+(count===1?' ajouté.':'s ajoutés.');
+     }catch(error){if(task===epoch&&current())showError(error);}
+     finally{if(task===epoch&&current())setBusy(false);}
+   }
+   picker.onchange=()=>{const files=Array.from(picker.files||[]);picker.value='';void add(files);};
+   for(const event of ['dragenter','dragover'])drop.addEventListener(event,e=>{e.preventDefault();if(!busy&&connected&&current())drop.classList.add('is-dragging');});
+   drop.addEventListener('dragleave',()=>drop.classList.remove('is-dragging'));
+   drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('is-dragging');void add(Array.from(e.dataTransfer?.files||[]));});
+   void refresh();
  }
- function setBusy(value){busy=value;picker.disabled=value;drop.setAttribute('aria-busy',String(value));for(const b of list.querySelectorAll('button'))b.disabled=value;}
- async function refresh(task=++epoch){
-   try{const files=await store.list(owner);if(task===epoch&&current())render(files);}
-   catch(error){if(task===epoch&&current())status.textContent=storageError(error).message;}
- }
- async function add(files){
-   if(!current()||busy||!files.length)return;setBusy(true);const task=++epoch;status.textContent='Enregistrement sur cet appareil…';
-   try{const prepared=await prepareFiles(files);if(task!==epoch||!current())return;const count=await store.add(owner,prepared);if(task!==epoch||!current())return;await refresh(task);if(task===epoch&&current())status.textContent=count+' fichier'+(count===1?' ajouté.':'s ajoutés.');}
-   catch(error){if(task===epoch&&current())status.textContent='Aucun fichier ajouté. '+storageError(error).message;}
-   finally{if(task===epoch&&current())setBusy(false);}
- }
- picker.onchange=()=>{const files=Array.from(picker.files||[]);picker.value='';void add(files);};
- for(const event of ['dragenter','dragover'])drop.addEventListener(event,e=>{e.preventDefault();if(!busy&&current())drop.classList.add('is-dragging');});
- drop.addEventListener('dragleave',()=>drop.classList.remove('is-dragging'));
- drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('is-dragging');void add(Array.from(e.dataTransfer?.files||[]));});
- status.textContent='Chargement de vos fichiers…';void refresh().then(()=>{if(current()&&status.textContent==='Chargement de vos fichiers…')status.textContent='';});
+ const cloudRoot=node('div');section.append(cloudRoot);
+ const cloud=host.ISMVOneDrive?.createStore?.({getUser:()=>host.schoolMicrosoft?.getUser?.(),getToken:()=>host.schoolMicrosoft.getDocumentsToken(),request:(...args)=>host.fetch(...args)})||{list:async()=>{throw Error('OneDrive n’est pas encore accessible. Actualisez la page.');}};
+ panel(cloudRoot,cloud,true);
+ const local=node('details'),summary=node('summary','Fichiers de cet appareil'),localRoot=node('div');
+ local.append(summary,localRoot);section.append(local);
+ let localMounted=false;
+ local.addEventListener('toggle',()=>{
+   if(!local.open||localMounted||!current())return;localMounted=true;
+   localRoot.append(node('p','Vos anciens fichiers restent sur ce navigateur et ce PC. Ils ne sont pas transférés automatiquement vers OneDrive.','settings-note'));
+   panel(localRoot,localStore,false);
+ });
 }
 const original=host.schoolApp.decorate;
 host.schoolApp.decorate=function(id,root){const result=original.apply(this,arguments);if(id==='documents')mount(root);return result;};

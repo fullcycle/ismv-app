@@ -29,7 +29,10 @@ function createClient(remembered){return new msal.PublicClientApplication({
 async function redirect(scopes,extra={}){
  await ready;
  if(initError)throw initError;
- try{sessionStorage.setItem('ismv-return-agenda',scopes.includes('Files.Read.All')?'yes':'no');}catch{}
+ try{
+  sessionStorage.setItem('ismv-return-agenda',scopes.includes('Files.Read.All')?'yes':'no');
+  sessionStorage.setItem('ismv-return-documents',scopes.includes('Files.ReadWrite.AppFolder')?'yes':'no');
+ }catch{}
  await client.acquireTokenRedirect({scopes,account:account||undefined,redirectUri:callbackUrl(),...extra});
 }
 async function verify(){
@@ -54,8 +57,11 @@ const ready=(async()=>{
   if(login){
    login.removeAttribute('aria-disabled');
    if(profile){
-    let agenda=false;try{agenda=sessionStorage.getItem('ismv-return-agenda')==='yes';sessionStorage.removeItem('ismv-return-agenda');}catch{}
-    location.replace(new URL('portail.html'+(agenda?'?agenda=1':''),base).href);return;
+    let panel='';try{
+     panel=sessionStorage.getItem('ismv-return-documents')==='yes'?'documents':sessionStorage.getItem('ismv-return-agenda')==='yes'?'agenda':'';
+     sessionStorage.removeItem('ismv-return-agenda');sessionStorage.removeItem('ismv-return-documents');
+    }catch{}
+    location.replace(new URL('portail.html'+(panel?'?'+panel+'=1':''),base).href);return;
    }
    message('Votre compte scolaire donne accès à vos outils et au planning en lecture seule.');
   }
@@ -70,8 +76,12 @@ const ready=(async()=>{
     catch{await client.clearCache({account:previous}).catch(()=>{});location.replace(loginUrl());}
    };
    accountArea.replaceChildren(name,signout);
-   let returnAgenda=false;try{returnAgenda=sessionStorage.getItem('ismv-return-agenda')==='yes';sessionStorage.removeItem('ismv-return-agenda');}catch{}
-   if(returnAgenda)document.querySelector('[data-open="agenda"]')?.click();
+   let returnPanel='';try{
+    returnPanel=sessionStorage.getItem('ismv-return-documents')==='yes'?'documents':sessionStorage.getItem('ismv-return-agenda')==='yes'?'agenda':'';
+    sessionStorage.removeItem('ismv-return-agenda');sessionStorage.removeItem('ismv-return-documents');
+   }catch{}
+   if(!returnPanel&&new URL(location.href).searchParams.has('documents')){returnPanel='documents';history.replaceState(null,'',location.pathname);}
+   if(returnPanel)document.querySelector('[data-open="'+returnPanel+'"]')?.click();
   }
  }catch(e){initError=e;clearSchoolData();
   if(accountArea){location.replace(new URL('index.html?connexion=1',base).href);return;}
@@ -80,6 +90,11 @@ const ready=(async()=>{
 })();
 window.schoolMicrosoft={
  getUser(){return profile?{id:profile.id,name:profile.displayName,email:profile.userPrincipalName}:null;},
+ async connectDocuments(){clearSchoolData();await redirect(['User.Read','Files.ReadWrite.AppFolder']);},
+ async getDocumentsToken(){
+  await ready;if(initError)throw initError;if(!profile||!account)throw Object.assign(Error('session'),{status:401});
+  const result=await client.acquireTokenSilent({scopes:['Files.ReadWrite.AppFolder'],account,redirectUri:callbackUrl()});return result.accessToken;
+ },
  async connectAgenda(){clearSchoolData();await redirect(['User.Read',...core.readScopes]);},
  getWorkbook:core.workbookReader({getToken:async()=>{
   await ready;if(initError)throw initError;if(!profile||!account)throw Object.assign(Error('session'),{status:401});

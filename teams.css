@@ -1,30 +1,32 @@
 :root{color-scheme:light;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:#152238;background:#f4f6fa;font-synthesis:none}
 *{box-sizing:border-box}
-body{margin:0;min-height:100svh;display:grid;place-items:center;padding:32px 20px}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:16px 20px}
 a{color:inherit;text-decoration:none}
 a:focus-visible,summary:focus-visible{outline:3px solid #2f6bff;outline-offset:4px}
-.teams-card{width:min(100%,520px);padding:32px 38px;background:white;border:1px solid #e1e5ee;border-radius:28px}
-.school{display:flex;align-items:center;gap:8px;font-size:14px;color:#56627a;margin-bottom:32px}
+.teams-card{width:min(100%,560px);padding:24px 30px;background:white;border:1px solid #e1e5ee;border-radius:28px}
+.school{display:flex;align-items:center;gap:8px;font-size:14px;color:#56627a;margin-bottom:20px}
 .school strong{margin-left:auto;color:#152238}
-.teams-mark{width:80px;height:72px;margin-bottom:20px}
+.teams-heading{display:flex;align-items:center;gap:16px}
+.teams-mark{width:56px;height:48px;flex-shrink:0}
 .teams-mark svg{width:100%;height:100%;fill:#6750ce}
 .teams-mark rect{fill:#4c36b3}
 .teams-mark .letter{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round}
-h1{font-family:Bahnschrift,"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;font-size:32px;line-height:1.15;font-weight:650;margin:0;max-width:15ch;text-wrap:balance}
-.intro{margin:12px 0 26px;color:#56627a;line-height:1.5}
+h1{font-family:Bahnschrift,"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;font-size:30px;line-height:1.15;font-weight:650;margin:0;text-wrap:balance}
+.intro{margin:8px 0 18px;color:#56627a;line-height:1.5}
 .open-app{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#5641c1;color:white;padding:16px 20px;border-radius:14px;font-weight:650}
 .open-app:hover{background:#4633a5}
-.status{font-size:13px;line-height:1.55;color:#56627a;min-height:3em;margin:12px 2px 24px}
-.other-options{border-top:1px solid #e1e5ee;padding-top:18px}
+.status{font-size:13px;line-height:1.55;color:#56627a;min-height:3em;margin:10px 2px 16px}
+.other-options{border-top:1px solid #e1e5ee;padding-top:14px}
 .other-options>p{margin:0 0 10px;font-weight:650}
-.other-options a{display:flex;align-items:center;gap:14px;min-height:76px;padding:12px 14px;border:1px solid #e1e5ee;border-radius:14px;margin-top:10px}
+.choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.other-options a{display:flex;align-items:center;gap:10px;min-height:90px;padding:12px;border:1px solid #e1e5ee;border-radius:14px}
 .other-options a:hover{background:#f4f2fd;border-color:#b6a8e7}
 .other-options a>span:first-child{width:30px;font-size:28px;line-height:1;color:#5641c1;text-align:center;flex-shrink:0}
 .other-options a>span:nth-child(2){flex:1;font-size:15px;font-weight:600}
 .other-options small{display:block;color:#56627a;font-size:13px;font-weight:400;margin-top:3px}
-.account-note{font-size:13px;color:#56627a;line-height:1.55;margin:22px 0 16px}
+.account-note{font-size:13px;color:#56627a;line-height:1.55;margin:16px 0 10px}
 details{font-size:13px;line-height:1.6;color:#56627a}
 summary{cursor:pointer;color:#34465e}
 details p{margin:8px 0}
-.back{display:inline-block;margin-top:24px;color:#5641c1;font-size:14px;text-decoration:underline;text-underline-offset:3px}
-@media(max-width:480px){body{padding:16px 12px}.teams-card{padding:24px;border-radius:22px}h1{font-size:29px}.school{margin-bottom:24px}}
+.back{display:inline-block;margin-top:16px;color:#5641c1;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:480px){body{padding:12px}.teams-card{padding:20px;border-radius:22px}h1{font-size:27px}.school{margin-bottom:16px}.choice-grid{grid-template-columns:1fr}.other-options a{min-height:64px}.teams-mark{width:48px;height:42px}}

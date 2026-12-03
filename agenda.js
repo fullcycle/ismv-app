@@ -121,7 +121,7 @@ function open(root) {
       if([401,403,428].includes(response.status)){
         clear();
         consent.hidden=response.status===403||(!microsoft&&response.status===401);
-        state.textContent=response.status===403?'Votre compte n’a plus accès à cet agenda.':response.status===401?'Reconnectez-vous pour consulter l’agenda.':'Connectez l’agenda à votre compte Microsoft pour le consulter.';
+        state.textContent=response.status===403?'Microsoft n’autorise pas cette connexion à lire le planning. Cela ne modifie pas vos droits dans SharePoint.':response.status===401?'Reconnectez-vous pour consulter l’agenda.':'Connectez l’agenda à votre compte Microsoft pour le consulter.';
         return;
       }
       if(!response.ok)throw Error('Impossible d’actualiser l’agenda. Réessayez.');

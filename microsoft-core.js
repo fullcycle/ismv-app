@@ -4,7 +4,7 @@ const tenant='950239bd-4a8b-43cc-8e76-dcb333b1a768';
 const clientId='2cffbe31-971d-4778-8106-bb8ed9bbb851';
 const domain='saintmichelverviers.be';
 const item='https://graph.microsoft.com/v1.0/drives/b!UB5D48XAOkCnZ2Nyc_ihtG2LMs-CmuJDinv1OPtrZDtuzCBS-Y2tSbiJ3mhoqkqL/items/01QAPPYGEZWVTGYT67UFCJ664WO3E7K3GC';
-const readScopes=['Files.Read'];
+const readScopes=['Files.Read.All'];
 const cap=4*1024*1024;
 function allowed(account,profile){
  const email=profile?.userPrincipalName||'';

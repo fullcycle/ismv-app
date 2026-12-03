@@ -29,14 +29,14 @@ function createClient(remembered){return new msal.PublicClientApplication({
 async function redirect(scopes,extra={}){
  await ready;
  if(initError)throw initError;
- try{sessionStorage.setItem('ismv-return-agenda',scopes.includes('Files.Read')?'yes':'no');}catch{}
+ try{sessionStorage.setItem('ismv-return-agenda',scopes.includes('Files.Read.All')?'yes':'no');}catch{}
  await client.acquireTokenRedirect({scopes,account:account||undefined,redirectUri:callbackUrl(),...extra});
 }
 async function verify(){
  if(!account)return null;
  const token=await client.acquireTokenSilent({scopes:['User.Read'],account,redirectUri:callbackUrl()});
  const r=await fetch('https://graph.microsoft.com/v1.0/me?$select=id,displayName,userPrincipalName',{
-  method:'GET',headers:{Authorization:'Bearer '+token.accessToken},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'
+  method:'GET',headers:{Authorization:'Bearer '+token.accessToken},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)
  });
  if(!r.ok)throw Object.assign(Error('profile'),{status:r.status});
  const p=await r.json();
@@ -64,7 +64,11 @@ const ready=(async()=>{
    document.body.classList.remove('auth-pending');
    const name=document.createElement('span');name.textContent=profile.displayName||profile.userPrincipalName;
    const signout=document.createElement('button');signout.type='button';signout.textContent='Se déconnecter';
-   signout.onclick=async()=>{clearSchoolData();document.body.classList.add('auth-pending');await client.logoutRedirect({account,postLogoutRedirectUri:loginUrl()});};
+   signout.onclick=async()=>{
+    const previous=account;profile=null;account=null;clearSchoolData();document.body.classList.add('auth-pending');
+    try{await client.logoutRedirect({account:previous,postLogoutRedirectUri:loginUrl()});}
+    catch{await client.clearCache({account:previous}).catch(()=>{});location.replace(loginUrl());}
+   };
    accountArea.replaceChildren(name,signout);
    let returnAgenda=false;try{returnAgenda=sessionStorage.getItem('ismv-return-agenda')==='yes';sessionStorage.removeItem('ismv-return-agenda');}catch{}
    if(returnAgenda)document.querySelector('[data-open="agenda"]')?.click();
@@ -75,6 +79,7 @@ const ready=(async()=>{
  }
 })();
 window.schoolMicrosoft={
+ getUser(){return profile?{id:profile.id,name:profile.displayName,email:profile.userPrincipalName}:null;},
  async connectAgenda(){clearSchoolData();await redirect(['User.Read',...core.readScopes]);},
  getWorkbook:core.workbookReader({getToken:async()=>{
   await ready;if(initError)throw initError;if(!profile||!account)throw Object.assign(Error('session'),{status:401});
@@ -89,7 +94,7 @@ if(login){
    const choice=!!remember?.checked;
    if(choice!==rememberValue){
     try{localStorage.setItem('ismv-remember',choice?'yes':'no');}catch{}
-    client=createClient(choice);await client.initialize();rememberValue=choice;
+    await client.clearCache();client=createClient(choice);await client.initialize();rememberValue=choice;
    }
    if(initError){initError=null;}
    await client.loginRedirect({scopes:['User.Read',...core.readScopes],prompt:'select_account',redirectUri:callbackUrl()});

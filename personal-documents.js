@@ -104,7 +104,7 @@ if(!host.window||!host.document||!host.schoolApp)return;
 const document=host.document,store=createStore(host.indexedDB);
 let closeActive=()=>{};
 const node=(tag,text,className)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(className)e.className=className;return e;};
-const sizeText=size=>size<1024*1024?Math.max(1,Math.ceil(size/1024))+' Ko':new Intl.NumberFormat('fr-BE',{maximumFractionDigits:1}).format(size/(1024*1024))+' Mo';
+const sizeText=size=>size<1024*1024?Math.ceil(size/1024)+' Ko':new Intl.NumberFormat('fr-BE',{maximumFractionDigits:1}).format(size/(1024*1024))+' Mo';
 function mount(root){
  closeActive();
  const owner=ownerKey(host.schoolMicrosoft?.getUser?.(),host.ISMVMicrosoftCore?.tenant||TENANT);

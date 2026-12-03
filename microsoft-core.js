@@ -30,7 +30,10 @@ function workbookReader({getToken,request=fetch}){
   const meta=await response.json();
   if(meta.size>cap)throw Error('Le planning dépasse la taille maximale de 4 Mo.');
   const url=downloadUrl(meta['@microsoft.graph.downloadUrl']);
-  if(!url)throw Error('Microsoft n’a pas fourni de lien de lecture du planning.');
+  if(!url){
+   let host='';try{host=new URL(meta['@microsoft.graph.downloadUrl']).hostname;}catch{}
+   throw Error(host?'Le lien de lecture Microsoft utilise un autre serveur : '+host+'.':'Microsoft n’a pas fourni le lien de téléchargement du planning.');
+  }
   const file=await request(url,{method:'GET',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal});
   if(!file.ok)return statusResponse(file.status);
   const bytes=await file.arrayBuffer();

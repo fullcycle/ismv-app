@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espace collègues ISMV</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="assets/icon.ico">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="guides.css">
+<link rel="stylesheet" href="agenda.css">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://login.microsoftonline.com https://*.microsoftonline.com https://graph.microsoft.com https://ismverviers.sharepoint.com; frame-src 'self' https://login.microsoftonline.com; object-src 'none'; base-uri 'self'; form-action 'self' https://login.microsoftonline.com"><link rel="stylesheet" href="web.css"></head>
+<body class="auth-pending">
+
+<!-- Petits pictogrammes -->
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-school" viewBox="0 0 32 32"><path class="t" d="M7 14h18v13H7z"/><path d="M4 14 16 6l12 8"/><path d="M7 14v13h18V14"/><path d="M13.5 27v-5.5h5V27"/><path d="M3 27h26"/><circle cx="16" cy="15.5" r="2"/></symbol>
+  <symbol id="i-report" viewBox="0 0 32 32"><path class="t" d="M9 4h10l6 6v16a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M9 4h10l6 6v16a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M19 4v6h6"/><path d="M12 23.5v-4M16 23.5v-8M20 23.5v-5.5"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 32 32"><path d="M9 11V6.5A1.5 1.5 0 0 1 10.5 5h9l4.5 4.5V11"/><path class="t" d="M3.5 12.5A1.5 1.5 0 0 1 5 11h7l2.5 2.5H27a1.5 1.5 0 0 1 1.5 1.5v10.5A2.5 2.5 0 0 1 26 28H6a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M3.5 12.5A1.5 1.5 0 0 1 5 11h7l2.5 2.5H27a1.5 1.5 0 0 1 1.5 1.5v10.5A2.5 2.5 0 0 1 26 28H6a2.5 2.5 0 0 1-2.5-2.5Z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 32 32"><rect class="t" x="4" y="7" width="24" height="18" rx="3.5"/><rect x="4" y="7" width="24" height="18" rx="3.5"/><path d="m5.5 9.5 10.5 8 10.5-8"/></symbol>
+  <symbol id="i-timetable" viewBox="0 0 32 32"><rect class="f" x="12" y="12.5" width="8" height="7"/><rect x="4" y="6" width="24" height="22" rx="3.5"/><path d="M4 12.5h24M4 19.5h24M12 12.5V28M20 12.5V28"/><path d="M10 3.5V8M22 3.5V8"/></symbol>
+  <symbol id="i-toolbox" viewBox="0 0 32 32"><path d="M12 10V7.5A1.5 1.5 0 0 1 13.5 6h5A1.5 1.5 0 0 1 20 7.5V10"/><rect class="t" x="4" y="10" width="24" height="17" rx="3"/><rect x="4" y="10" width="24" height="17" rx="3"/><path d="M4 17h24"/><rect class="f" x="13.5" y="14.8" width="5" height="4.6" rx="1"/></symbol>
+  <symbol id="i-it" viewBox="0 0 32 32"><rect class="t" x="4" y="5" width="24" height="17" rx="3"/><rect x="4" y="5" width="24" height="17" rx="3"/><path d="M12 27h8M16 22v5"/><path d="M13.4 11.2a2.6 2.6 0 1 1 3.7 2.4c-.7.3-1.1.8-1.1 1.5v.4"/><path d="M16 18.5v.01"/></symbol>
+  <symbol id="i-key" viewBox="0 0 32 32"><circle class="t" cx="11" cy="16" r="6.5"/><circle cx="11" cy="16" r="6.5"/><circle cx="11" cy="16" r="2"/><path d="M17.5 16H28M24.5 16v4M28 16v3"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.25-1 .8-1 1.45v.35"/><path d="M12 16.8v.01"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 16 16"><path d="M9.5 2.5h4v4M13.5 2.5l-6 6M11.5 9.5V12a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 12V6A1.5 1.5 0 0 1 4 4.5h2.5"/></symbol>
+  <symbol id="i-enter" viewBox="0 0 16 16"><path d="M13 3v4.5A2.5 2.5 0 0 1 10.5 10H3M6 7 3 10l3 3"/></symbol>
+  <symbol id="i-go" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-tick" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></symbol>
+</svg>
+
+<div class="band">
+  <header class="wrap top">
+    <div class="brand">
+      <span class="brand__mark"><img src="assets/icon.svg" alt="" width="48" height="48"></span>
+      <span class="brand__txt"><strong>Espace collègues</strong><small>ISMV</small></span>
+    </div>
+    <div id="account-area" aria-live="polite"></div>
+    <button class="guide-btn" type="button" data-open="guide">
+      <svg aria-hidden="true"><use href="#i-help"/></svg>
+      <span class="long">Premiers pas &amp; aide</span><span class="short">Aide</span>
+    </button>
+  </header>
+
+  <section class="wrap hello" aria-labelledby="hello-title">
+    <p class="hello__when" id="when"></p>
+    <h1 id="hello-title"><span id="hello-word">Bonjour</span>&nbsp;!</h1>
+    <form class="intent" id="intent" role="search" autocomplete="off">
+      <label for="q">Je veux</label>
+      <input id="q" type="text" role="combobox" aria-autocomplete="both" aria-expanded="false" aria-controls="intent-suggestions" enterkeyhint="go" spellcheck="false" placeholder="Présences, notes, frais, projecteur…" aria-describedby="intent-hint">
+      <button class="intent__go" id="intent-go" type="submit" disabled aria-label="Ouvrir"><span>Ouvrir</span><svg aria-hidden="true"><use href="#i-go"/></svg></button>
+    </form>
+    <div id="intent-suggestions" class="suggestions" role="listbox" aria-label="Services proposés" hidden></div>
+    <p class="intent__hint" id="intent-hint" aria-live="polite">Écrivez avec vos mots, ou cliquez sur une tuile ci-dessous.</p>
+  </section>
+</div>
+
+<main class="wrap">
+  <div class="board" id="board">
+
+    <a class="tile t-hero c-green" style="--i:0" data-intent="presence" href="https://app.cabanga.be/" target="_blank" rel="noopener noreferrer">
+      <span class="tile__name">Prise de présence</span>
+      <span class="tile__desc">Signaler les présences et les absences.</span>
+      <span class="hero__cta">Ouvrir Cabanga<svg aria-hidden="true"><use href="#i-ext"/></svg></span>
+      <svg class="roll" viewBox="0 0 260 230" aria-hidden="true" focusable="false">
+        <rect class="sheet" x="14" y="12" width="232" height="206" rx="24"/>
+        <rect class="bar-l bar-t" x="40" y="38" width="92" height="12" rx="6"/>
+        <rect class="bar-l" x="184" y="38" width="36" height="12" rx="6"/>
+        <circle class="dot" cx="56" cy="88" r="15"/>
+        <path class="tick t1" d="m49 88 5 5 9-10"/>
+        <rect class="bar-l" x="86" y="82" width="116" height="12" rx="6"/>
+        <circle class="dot" cx="56" cy="132" r="15"/>
+        <path class="tick t2" d="m49 132 5 5 9-10"/>
+        <rect class="bar-l" x="86" y="126" width="88" height="12" rx="6"/>
+        <circle class="dot dot--off" cx="56" cy="176" r="15"/>
+        <path class="tick t3" d="m49 176 5 5 9-10"/>
+        <rect class="bar-l" x="86" y="170" width="104" height="12" rx="6"/>
+      </svg>
+      <span class="enter" aria-hidden="true">Entrée<svg><use href="#i-enter"/></svg></span>
+      <span class="sr">(s’ouvre dans un nouvel onglet)</span>
+    </a>
+
+    <a class="tile t-small c-blue" style="--i:1" data-intent="bulletins" href="http://pythomium.net/bul/ismv.html" target="_blank" rel="noopener noreferrer">
+      <span class="tile__name">Bulletins</span>
+      <span class="tile__desc">Encoder et consulter les résultats.</span>
+      <span class="tile__go">Ouvrir BulreZo<svg aria-hidden="true"><use href="#i-ext"/></svg></span>
+      <svg class="art" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+        <path class="ln" d="M32 10h38l22 22v70a8 8 0 0 1-8 8H32a8 8 0 0 1-8-8V18a8 8 0 0 1 8-8Z"/>
+        <path class="ln" d="M70 10v22h22"/>
+        <rect class="fl bar b1" x="38" y="66" width="11" height="30" rx="3.5"/>
+        <rect class="fl bar b2" x="55" y="50" width="11" height="46" rx="3.5"/>
+        <rect class="fl bar b3" x="72" y="74" width="11" height="22" rx="3.5"/>
+      </svg>
+      <span class="enter" aria-hidden="true">Entrée<svg><use href="#i-enter"/></svg></span>
+      <span class="sr">(s’ouvre dans un nouvel onglet)</span>
+    </a>
+
+    <button class="tile t-small c-amber" style="--i:2" data-intent="documents" type="button" data-open="documents">
+      <span class="tile__name">Mes documents</span>
+      <span class="tile__desc">ROI, frais et formulaires utiles.</span>
+      <span class="tile__go"><span><span class="m-hide">Vos </span>PDF à télécharger</span></span>
+      <svg class="art" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+        <g class="paper">
+          <rect class="ln cover" x="30" y="16" width="58" height="64" rx="7"/>
+          <path class="ln thin" d="M41 33h36M41 45h26"/>
+        </g>
+        <path class="ln cover" d="M10 50a7 7 0 0 1 7-7h27l10 10h49a7 7 0 0 1 7 7v38a9 9 0 0 1-9 9H19a9 9 0 0 1-9-9Z"/>
+      </svg>
+      <span class="enter" aria-hidden="true">Entrée<svg><use href="#i-enter"/></svg></span>
+    </button>
+
+    <button class="tile t-small c-berry" style="--i:3" data-intent="mail" type="button" data-open="mail">
+      <span class="tile__name">Messagerie</span>
+      <span class="tile__desc">Retrouver mes e-mails professionnels.</span>
+      <span class="tile__go"><span>Ouvrir Outlook</span></span>
+      <svg class="art" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+        <g class="letter">
+          <rect class="ln cover" x="28" y="50" width="64" height="48" rx="5"/>
+          <path class="ln thin" d="M38 62h44M38 72h30"/>
+        </g>
+        <rect class="ln cover" x="12" y="44" width="96" height="62" rx="10"/>
+        <path class="ln flap" d="M14 48 60 80l46-32"/>
+      </svg>
+      <span class="enter" aria-hidden="true">Entrée<svg><use href="#i-enter"/></svg></span>
+    </button>
+
+    <button class="tile t-small c-sky" style="--i:4" data-intent="agenda" type="button" data-open="agenda">
+      <span class="tile__name">Agenda</span>
+      <span class="tile__desc">Le planning à jour, en lecture seule.</span>
+      <span class="tile__go"><span>Jour · Semaine · Mois · Année</span></span>
+      <svg class="art" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+        <rect class="fl cell" x="37" y="46" width="23" height="20" rx="2"/>
+        <rect class="ln" x="14" y="26" width="92" height="80" rx="10"/>
+        <path class="ln thin" d="M14 46h92M14 66h92M14 86h92M37 46v60M60 46v60M83 46v60"/>
+        <path class="ln" d="M38 14v18M82 14v18"/>
+      </svg>
+      <span class="enter" aria-hidden="true">Entrée<svg><use href="#i-enter"/></svg></span>
+    </button>
+
+    <a class="tile t-small c-violet" style="--i:5" data-intent="teams" href="https://teams.microsoft.com/v2/" target="_blank" rel="noopener noreferrer">
+      <span class="tile__name">Microsoft Teams</span><span class="tile__desc">Mes équipes, canaux et collègues.</span><span class="tile__go"><span>Ouvrir Teams</span></span>
+      <svg class="art" viewBox="0 0 120 120" aria-hidden="true"><circle class="ln" cx="76" cy="33" r="13"/><path class="ln" d="M56 79v-18a11 11 0 0 1 11-11h19a11 11 0 0 1 11 11v18M17 42h46v47H17zM28 54h24M40 54v22"/></svg>
+      <span class="sr">(s’ouvre dans le navigateur ou dans Teams)</span>
+    </a>
+
+    <div class="board__head">
+      <h2>Besoin d’un coup de main&nbsp;?</h2>
+      <p>Un problème à résoudre ? Choisissez le bon interlocuteur.</p>
+    </div>
+
+    <button class="tile t-wide c-tangerine" style="--i:5" data-intent="repairs" type="button" data-open="repairs">
+      <span class="tile__name">Travaux &amp; réparations</span>
+      <span class="tile__desc">Confier une réparation à l’équipe technique, en classe ou dans un local.</span>
+      <span class="pill">Faire une demande</span>
+      <svg class="art" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+        <g class="box">
+          <path class="ln handle" d="M44 40v-9a7 7 0 0 1 7-7h18a7 7 0 0 1 7 7v9"/>
+          <rect class="ln cover" x="12" y="40" width="96" height="64" rx="11"/>
+          <path class="ln" d="M12 66h96"/>
+          <rect class="fl" x="51" y="58" width="18" height="17" rx="4"/>
+        </g>
+      </svg>
+      <span class="enter" aria-hidden="true">Entrée<svg><use href="#i-enter"/></svg></span>
+    </button>
+
+    <a class="tile t-wide c-violet" style="--i:6" data-intent="it" href="https://ismverviers-my.sharepoint.com/personal/s_bonjean_saintmichelverviers_be/Lists/Assistance%20informatique%20%20SaintMichel/NewForm.aspx" target="_blank" rel="noopener noreferrer">
+      <span class="tile__name">Maintenance informatique</span>
+      <span class="tile__desc">Ouvrir directement le formulaire SharePoint du service informatique.</span>
+      <span class="pill">Faire une demande</span>
+      <svg class="art" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+        <rect class="ln" x="10" y="16" width="100" height="70" rx="11"/>
+        <path class="ln" d="M42 106h36M60 86v20"/>
+        <g class="qm">
+          <path class="ln" d="M49 40a11 11 0 1 1 15.5 10c-3 1.4-4.5 3.4-4.5 6.5v2.5"/>
+          <circle class="fl" cx="60" cy="70" r="4"/>
+        </g>
+      </svg>
+      <span class="enter" aria-hidden="true">Entrée<svg><use href="#i-enter"/></svg></span>
+    </a>
+  </div>
+
+  <section class="vault"><div class="vault__card"><div><h2>Vos connexions restent les vôtres</h2><p>Connectez-vous directement sur chaque service. Le portail ne demande et ne conserve aucun mot de passe. La case « Rester connecté » concerne votre session du portail, sur cet appareil. Les autres outils conservent leurs propres connexions.</p></div><div><button class="btn btn--soft" data-open="settings">Configurer le portail</button><p class="settings-note">Liens, contacts et documents · Réservé à la préparation du portail.</p></div></div></section>
+
+  <footer class="foot">
+    <span>Espace collègues de l’ISMV</span>
+    <span>ISMV App 1.3 · Agenda en lecture seule</span>
+  </footer>
+</main>
+
+<!-- Volet qui s'ouvre sur le côté -->
+<dialog class="drawer" id="drawer" aria-labelledby="drawer-title">
+  <div class="drawer__in">
+    <div class="drawer__head">
+      <span class="plate"><svg aria-hidden="true"><use id="drawer-icon" href="#i-folder"/></svg></span>
+      <h2 id="drawer-title"></h2>
+      <button class="drawer__close" type="button" data-close aria-label="Fermer"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div id="drawer-body"></div>
+  </div>
+</dialog>
+
+<template id="tpl-documents" data-title="Mes documents" data-icon="i-folder" data-color="amber">
+  <p class="lead">Vos documents seront réunis ici, avec un bouton pour télécharger chaque PDF.</p>
+  <ul class="docs">
+    <li><span class="doc__ic"><svg aria-hidden="true"><use href="#i-pdf"/></svg></span><span><strong>Règlement d’ordre intérieur (ROI)</strong><small>PDF à ajouter</small></span></li>
+    <li><span class="doc__ic"><svg aria-hidden="true"><use href="#i-pdf"/></svg></span><span><strong>Demande de remboursement de frais</strong><small>PDF à ajouter</small></span></li>
+    <li><span class="doc__ic"><svg aria-hidden="true"><use href="#i-pdf"/></svg></span><span><strong>Autres formulaires</strong><small>PDF à ajouter</small></span></li>
+  </ul>
+</template>
+
+<template id="tpl-mail" data-title="Messagerie" data-icon="i-mail" data-color="berry">
+  <p class="lead">Ce raccourci ouvrira votre messagerie professionnelle en un clic.</p>
+  <div class="soon"><strong>Bientôt disponible</strong><span>Le lien sera ajouté dans la prochaine version.</span></div>
+</template>
+
+<template id="tpl-agenda" data-title="Agenda du secondaire" data-icon="i-timetable" data-color="sky"><p class="lead">Activités et dates officielles du secondaire. Sélectionnez une période ou cherchez par classe, lieu ou initiales.</p></template>
+
+<template id="tpl-repairs" data-title="Travaux &amp; réparations" data-icon="i-toolbox" data-color="tangerine">
+  <form class="req" novalidate data-dest="chez nos collègues de l’équipe technique">
+    <p class="lead">Décrivez la réparation à confier à nos collègues de l’équipe technique. Vous pourrez préparer un e-mail ou télécharger votre demande.</p>
+    <label class="field">
+      <span class="field__label">Local ou endroit</span>
+      <input name="where" required autocomplete="off" placeholder="Par exemple : A12, salle de gym, couloir du 1er étage" aria-describedby="rep-where-err">
+      <span class="field__err" id="rep-where-err">Indiquez le local ou l’endroit, par exemple A12.</span>
+    </label>
+    <label class="field">
+      <span class="field__label">Ce qu’il faut réparer</span>
+      <textarea name="what" required rows="4" placeholder="Par exemple : le store de la fenêtre du fond ne descend plus." aria-describedby="rep-what-err"></textarea>
+      <span class="field__err" id="rep-what-err">Décrivez la réparation en quelques mots.</span>
+    </label>
+    <fieldset class="field">
+      <legend class="field__label">Pour aider l’équipe à s’organiser<span class="opt">facultatif</span></legend>
+      <div class="chips">
+        <label class="chip"><input type="radio" name="impact" value="attendre"><span>Ça peut attendre</span></label>
+        <label class="chip"><input type="radio" name="impact" value="cours"><span>Ça gêne les cours</span></label>
+        <label class="chip"><input type="radio" name="impact" value="securite"><span>Question de sécurité</span></label>
+      </div>
+    </fieldset>
+    <button class="btn" type="submit">Préparer ma demande</button>
+    <p class="note">Vous relirez votre demande avant de choisir comment la transmettre.</p>
+  </form>
+</template>
+
+
+
+<template id="tpl-guide" data-title="Comment ça marche ?" data-icon="i-help" data-color="green">
+  <ol class="steps">
+    <li><strong>Dites ce que vous voulez faire.</strong><span>Écrivez-le dans la barre « Je veux… », avec vos mots (absences, bulletin, projecteur…), ou cliquez directement sur une tuile.</span></li>
+    <li><strong>L’outil s’ouvre.</strong><span>Dans un nouvel onglet&nbsp;: cette page reste ouverte juste à côté.</span></li>
+    <li><strong>Revenez ici quand vous voulez.</strong><span>Tout est toujours au même endroit.</span></li>
+  </ol>
+  <p class="lead">Un souci&nbsp;? Les tuiles Travaux &amp; réparations et Aide informatique sont faites pour ça.</p>
+</template>
+
+<template id="tpl-done">
+  <div class="done">
+    <span class="done__mark"><svg aria-hidden="true"><use href="#i-tick"/></svg></span>
+    <h3 class="done__title">Merci, c’est noté&nbsp;!</h3>
+    <p class="done__text">Dans la version finale, votre demande partira directement <span data-dest></span>.</p>
+    <p class="note">Aperçu&nbsp;: rien n’a été envoyé.</p>
+    <button class="btn btn--soft" type="button" data-close>Fermer</button>
+  </div>
+</template>
+
+<script src="data/config.js"></script>
+<script src="guides.js"></script>
+<script src="app.js"></script>
+<script src="agenda-xlsx.js"></script>
+<script src="agenda.js"></script>
+<script src="main.js"></script>
+<script src="vendor/msal-browser.min.js"></script><script src="microsoft-core.js"></script><script src="microsoft.js"></script>
+<template id="tpl-settings" data-title="Configurer le portail" data-icon="i-toolbox" data-color="slate"><div id="settings-content"></div></template>
+</body>
+</html>
+

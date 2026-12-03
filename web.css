@@ -1,0 +1,6 @@
+/* The authenticated shell keeps the original eight colourful tiles. */
+body.auth-pending .band,body.auth-pending main,body.auth-pending footer{visibility:hidden}
+body.auth-pending:before{content:'Connexion à votre compte scolaire…';position:fixed;inset:40% 1rem auto;text-align:center;font:600 1.15rem/1.6 'Segoe UI',sans-serif;color:#17314d}
+.agenda-readonly{display:inline-flex;align-items:center;gap:.45rem;background:#e4f6ed;color:#155b3c;border:1px solid #a7d6bc;border-radius:999px;padding:.4rem .8rem;font-weight:650;font-size:.95rem}
+.agenda-state{min-height:1.6em}
+@media(max-width:640px){.agenda-switch{display:grid;grid-template-columns:repeat(4,1fr);width:100%}.agenda-switch .agenda-btn{padding:.6rem .3rem;font-size:.9rem}.agenda-period{font-size:1.5rem}}

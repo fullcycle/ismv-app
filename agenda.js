@@ -212,7 +212,7 @@ function open(root) {
  dialog?.addEventListener('close',close);
  window.addEventListener('pagehide',close);
  if(!demo()){const p=new URL(location.href).searchParams;
-   if(p.has('agenda')){history.replaceState(null,'',location.pathname); }
+   if(p.has('agenda')){const url=new URL(location.href);url.searchParams.delete('agenda');history.replaceState(history.state,'',url.href);}
    document.addEventListener('visibilitychange',visibility);window.addEventListener('online',resume);
    timer=setInterval(()=>{if(!mounted())close();else if(visible()&&!localOnly)void loadOnline(true);},60000);
    queueMicrotask(()=>void loadOnline(true));

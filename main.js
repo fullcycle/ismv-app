@@ -237,6 +237,15 @@
 
   function openPanel(id, trigger){
     if (window.schoolApp && window.schoolApp.openService(id)) return;
+    if (window.schoolNavigation) {
+      if (trigger) lastTrigger = trigger;
+      window.schoolNavigation.open('drawer', {id:id});
+      return;
+    }
+    renderPanel(id, trigger);
+  }
+
+  function renderPanel(id, trigger){
     var tpl = document.getElementById('tpl-' + id);
     if (!tpl) return;
     drawer.className = 'drawer c-' + tpl.dataset.color + (id==='agenda'?' drawer--agenda':'');
@@ -246,11 +255,18 @@
     wireForms(body);
     if (window.schoolApp) window.schoolApp.decorate(id, body);
     if(id==='guide'&&window.schoolGuides)window.schoolGuides.mount(body);
-    lastTrigger = trigger;
-    drawer.showModal();
+    lastTrigger = trigger || document.querySelector('[data-open="' + id + '"]') || lastTrigger;
+    if (!drawer.open) drawer.showModal();
     var first = body.querySelector('input, textarea');
     if (first && window.matchMedia('(min-width: 641px)').matches) first.focus();
   }
+
+  if (window.schoolNavigation) window.schoolNavigation.register('drawer', {
+    valid: function(data){return data && typeof data.id === 'string' && !!document.getElementById('tpl-' + data.id);},
+    show: function(data){renderPanel(data.id);},
+    hide: function(){if(drawer.open)drawer.close();},
+    isOpen: function(){return drawer.open;}
+  });
 
   document.addEventListener('click', function(e){
     var opener = e.target.closest('[data-open]');
@@ -258,7 +274,10 @@
     if (e.target.closest('[data-close]')) drawer.close();
   });
   drawer.addEventListener('click', function(e){ if (e.target === drawer) drawer.close(); });
-  drawer.addEventListener('close', function(){ if (lastTrigger) lastTrigger.focus(); });
+  drawer.addEventListener('close', function(){
+    if (window.schoolNavigation) window.schoolNavigation.closed('drawer');
+    if (lastTrigger && !drawer.open) lastTrigger.focus();
+  });
 
   /* ---------- Formulaires de demande (aperçu : rien n'est envoyé) ---------- */
   function wireForms(root){

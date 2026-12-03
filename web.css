@@ -1,6 +1,14 @@
 /* The authenticated shell keeps the original eight colourful tiles. */
 body.auth-pending .band,body.auth-pending main,body.auth-pending footer{visibility:hidden}
 body.auth-pending:before{content:'Connexion à votre compte scolaire…';position:fixed;inset:40% 1rem auto;text-align:center;font:600 1.15rem/1.6 'Segoe UI',sans-serif;color:#17314d}
+body.auth-pending.has-session-recovery:before{display:none}
+.session-recovery{position:fixed;z-index:100;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(28rem,calc(100vw - 2rem));padding:1.75rem;background:#fff;border:1px solid #cddce8;border-radius:1.25rem;box-shadow:0 12px 45px #17314d1a;color:#17314d;font:1rem/1.6 'Segoe UI',sans-serif}
+.session-recovery h2{margin:0 0 .75rem;font-size:1.35rem;line-height:1.3}
+.session-recovery p{margin:0 0 1.25rem}
+.session-recovery-actions{display:flex;flex-wrap:wrap;gap:.65rem}
+.session-recovery button{min-height:44px;padding:.65rem 1rem;border:1px solid #a9bfd0;border-radius:.65rem;background:#edf5fb;color:#17314d;font:600 1rem/1.3 'Segoe UI',sans-serif;cursor:pointer}
+.session-recovery button:focus-visible{outline:3px solid #286bc4;outline-offset:3px}
+.session-recovery button[hidden]{display:none}
 .agenda-readonly{display:inline-flex;align-items:center;gap:.45rem;background:#e4f6ed;color:#155b3c;border:1px solid #a7d6bc;border-radius:999px;padding:.4rem .8rem;font-weight:650;font-size:.95rem}
 .agenda-state{min-height:1.6em}
 .agenda-period{text-transform:none}
